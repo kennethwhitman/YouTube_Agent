@@ -1,0 +1,17 @@
+{
+  "name": "youtube-creator-agent",
+  "version": "1.0.0",
+  "description": "Deterministic Pi Agent workflow to assist in YouTube video creation",
+  "main": "src/pipeline.ts",
+  "scripts": {
+    "test-pipeline": "ts-node src/test-run.ts"
+  },
+  "dependencies": {
+    "@sinclair/typebox": "^0.32.0"
+  },
+  "devDependencies": {
+    "@earendil-works/pi-coding-agent": "^0.75.5",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.4.5"
+  }
+}
