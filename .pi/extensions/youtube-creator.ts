@@ -26,7 +26,7 @@ export default function youtubeCreatorExtension(pi: ExtensionAPI) {
       searchQuery: Type.Optional(Type.String({ description: "Optional specific search query to run on YouTube. Defaults to the videoIdea if not provided." }))
     }),
     execute: async (args, ctx) => {
-      ctx.ui?.notify("info", `Starting YouTube Creator Pipeline for: "${args.videoIdea}"...`);
+      ctx.ui?.notify(`Starting YouTube Creator Pipeline for: "${args.videoIdea}"...`, "info");
       
       const activeModel = getActiveModel(ctx);
       
@@ -58,15 +58,23 @@ export default function youtubeCreatorExtension(pi: ExtensionAPI) {
     handler: async (args, ctx) => {
       const videoIdea = args.trim();
       if (!videoIdea) {
-        ctx.ui?.notify("error", "Usage: /youtube <video idea>");
-        ctx.write("⚠️ Please specify a video topic, for example: `/youtube Building an AI agent with TypeScript`\n");
+        ctx.ui?.notify("Usage: /youtube <video idea>", "error");
+        pi.sendMessage({
+          customType: "youtube-creator",
+          content: "⚠️ Please specify a video topic, for example: `/youtube Building an AI agent with TypeScript`",
+          display: true
+        });
         return;
       }
 
-      ctx.ui?.notify("info", `Executing YouTube Creator command...`);
+      ctx.ui?.notify("Executing YouTube Creator command...", "info");
       
       const activeModel = getActiveModel(ctx);
-      ctx.write(`\n🔍 Researching YouTube and generating creative concept using active model: \`${activeModel}\`...\n`);
+      pi.sendMessage({
+        customType: "youtube-creator",
+        content: `🔍 Researching YouTube and generating creative concept using active model: \`${activeModel}\`...`,
+        display: true
+      });
 
       const pipeline = new Pipeline()
         .addTask(new YoutubeSearchTask())
@@ -78,10 +86,18 @@ export default function youtubeCreatorExtension(pi: ExtensionAPI) {
           activeModel: activeModel
         });
 
-        ctx.write(`\n### 🚀 YouTube Video Concept Creator\n\n**Original Idea**: ${videoIdea}\n**Selected Model**: \`${activeModel}\`\n\n${result.generatedTitlesAndHooks}\n`);
+        pi.sendMessage({
+          customType: "youtube-concept",
+          content: `### 🚀 YouTube Video Concept Creator\n\n**Original Idea**: ${videoIdea}\n**Selected Model**: \`${activeModel}\`\n\n${result.generatedTitlesAndHooks}`,
+          display: true
+        });
       } catch (error: any) {
-        ctx.ui?.notify("error", `Pipeline failed: ${error.message}`);
-        ctx.write(`❌ Error: ${error.message}\n`);
+        ctx.ui?.notify(`Pipeline failed: ${error.message}`, "error");
+        pi.sendMessage({
+          customType: "youtube-error",
+          content: `❌ Error: ${error.message}`,
+          display: true
+        });
       }
     }
   });
